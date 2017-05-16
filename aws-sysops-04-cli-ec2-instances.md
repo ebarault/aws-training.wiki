@@ -203,7 +203,7 @@ NOTE:
 - The number of instance store volumes available to your instance depends on its instance type.
 
 #### Hot-Attach volume on already launched instances
-[CLI Reference: `create-volume`](http://docs.aws.amazon.com/cli/latest/reference/ec2/create-volume.html)
+[CLI Reference: `create-volume`](http://docs.aws.amazon.com/cli/latest/reference/ec2/create-volume.html)  
 [CLI Reference: `attach-volume`](http://docs.aws.amazon.com/cli/latest/reference/ec2/attach-volume.html)
 
 ##### Basics
@@ -286,10 +286,10 @@ Other commands exist to:
 ### Networking
 
 #### Elastic IPs
-[CLI Reference: `allocate-address`](http://docs.aws.amazon.com/cli/latest/reference/ec2/allocate-address.html)
+[CLI Reference: `allocate-address`](http://docs.aws.amazon.com/cli/latest/reference/ec2/allocate-address.html)  
 [CLI Reference: `associate-address`](http://docs.aws.amazon.com/cli/latest/reference/ec2/associate-address.html)
 
-The `allocate-address` lets you acquire an Elastic IP address (EIP)
+The `allocate-address` command lets you acquire an Elastic IP address (EIP)
 
 ```sh
 $ aws ec2 allocate-address --domain vpc
@@ -338,8 +338,8 @@ $ aws ec2 describe-instances --instance-id i-0a3002a032002d2e7 \
 - You can also control on which network interface and which private IP address you associate an EIP with the `--network-interface-id` and `--private-ip-address` parameters
 
 #### Network interfaces
-[CLI Reference: `create-network-interface`](http://docs.aws.amazon.com/cli/latest/reference/ec2/create-network-interface.html)
-[CLI Reference: `attach-network-interface`](http://docs.aws.amazon.com/cli/latest/reference/ec2/attach-network-interface.html)
+[CLI Reference: `create-network-interface`](http://docs.aws.amazon.com/cli/latest/reference/ec2/create-network-interface.html)  
+[CLI Reference: `attach-network-interface`](http://docs.aws.amazon.com/cli/latest/reference/ec2/attach-network-interface.html)  
 [CLI Reference: `assign-private-ip-addresses`](http://docs.aws.amazon.com/cli/latest/reference/ec2/assign-private-ip-addresses.html)
 
 The `create-network-interface` command lets you create a new Elastic Network Interface (ENI).
@@ -476,4 +476,4 @@ aws ec2 describe-instances --instance-id i-0a3002a032002d2e7 \
 ||  35.158.2.14 |  10.0.0.111  ||
 |+--------------+--------------+|
 
-Excellent ! 👏
+👍 Excellent ! 👏

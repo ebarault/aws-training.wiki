@@ -251,7 +251,7 @@ We will use Docker on intances to set up a simple http server configured to hand
 
 First install [Docker](https://docs.docker.com/engine/installation/linux/ubuntu/#install-using-the-repository). You can follow [this tutorial](docker-01-install).
 
-Then, have docker fetch and launch the `crccheck/hello-world` image from Docher Hub:
+Then, have docker fetch and launch the [`crccheck/hello-world`](@https://github.com/crccheck/docker-hello-world) image from Docher Hub:
 
 ```sh
 $ sudo docker run -d --name web-test -p 3001:8000 crccheck/hello-world
@@ -259,6 +259,24 @@ $ sudo docker run -d --name web-test -p 3001:8000 crccheck/hello-world
 
 **NOTE**:
 -  The `-p 3001:8000` parameter tells the Docker image to listen on port 3001 and redirect internally traffic to port 8000 on which is locally running the http server
+
+Let's pay attention to the content of the Dockerfile:
+
+```yaml
+# Boostrap from a busybox Liux distribution
+FROM busybox
+
+# Add local file index.html as /index.html
+ADD index.html /index.html
+
+# Listen on port 8000
+EXPOSE 8000
+
+# A shell-powered web server using nc (netcat)
+# http://www.busybox.net/downloads/BusyBox.html#nc
+CMD while true ; do nc -l -p 8000 < /index.html ; done
+```
+
 
 #### Modify the Target Group health check
 [CLI Reference: modify-target-group](http://docs.aws.amazon.com/cli/latest/reference/elbv2/modify-target-group.html)
@@ -466,8 +484,8 @@ Inspect the Auto Scaling Group using the `describe-launch-configurations` comman
 ##### Scheduled Actions
 [CLI Reference: `put-scheduled-update-group-action`](http://docs.aws.amazon.com/cli/latest/reference/autoscaling/put-scheduled-update-group-action.html)
 
-You can specify a recurrence schedule, in UTC, using the Cron format with the `put-scheduled-update-group-action` command.  
-See also [Crontab.guru](https://crontab.guru/#0_2_*_*_*).
+You can specify a recurrence schedule, in UTC, using the Cron format with the `put-scheduled-update-group-action` command.
+    - See also [Crontab.guru](https://crontab.guru/#0_2_*_*_*).
 
 ```sh
 $ aws autoscaling put-scheduled-update-group-action \
@@ -591,7 +609,7 @@ $ aws autoscaling describe-scaling-activities --activity-ids 980bbf70-465c-43c0-
 ```
   
 #### Deleting an Auto Scaling Group
-[CLI Reference: `delete-auto-scaling-group`] (http://docs.aws.amazon.com/cli/latest/reference/autoscaling/delete-auto-scaling-group.html)
+[CLI Reference: `delete-auto-scaling-group`](http://docs.aws.amazon.com/cli/latest/reference/autoscaling/delete-auto-scaling-group.html)
 
 If the group has instances or scaling activities in progress, you must specify the option to force the deletion in order for it to succeed (`--force-delete`).
 

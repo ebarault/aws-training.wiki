@@ -255,7 +255,8 @@ The output can include a `NextToken` that you can pass in a subsequent command t
 
 example:
 ```sh
-$ aws s3api list-objects --bucket my-bucket --max-items 100 --starting-token None___100
+$ aws s3api list-objects --bucket my-bucket \
+  --max-items 100 --starting-token None___100
 {
     "NextToken": "None___200",
     "Contents": [

@@ -222,14 +222,16 @@ Note the Security `GroupId`: `sg-bdc64dd6`
 Then we create the rule for SSH access from anywhere:
 
 ```sh
-$ aws ec2 authorize-security-group-ingress --group-id sg-bdc64dd6 --protocol tcp --port 22 --cidr 0.0.0.0/0
+$ aws ec2 authorize-security-group-ingress --group-id sg-bdc64dd6 \
+  --protocol tcp --port 22 --cidr 0.0.0.0/0
 # The command does not return anything
 ```
 
 Next, we launch an instance into the public subnet:
 
 ```sh
-$ aws ec2 run-instances --image-id ami-060cde69 --count 1 --instance-type t2.micro --key-name sysops --security-group-ids sg-bdc64dd6 --subnet-id subnet-7b114a13
+$ aws ec2 run-instances --image-id ami-060cde69 --count 1 --instance-type t2.micro \
+  --key-name sysops --security-group-ids sg-bdc64dd6 --subnet-id subnet-7b114a13
 # ami-060cde69 is AWS image for Ubuntu 16.04
 
 ```
