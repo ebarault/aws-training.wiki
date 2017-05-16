@@ -1,7 +1,7 @@
 # Using the AWS CLI to manage EC2 Load Balancing and Auto Scaling
-[CLI Reference: ELB v2](http://docs.aws.amazon.com/cli/latest/reference/elbv2/index.html)
-[CLI Reference: Auto Scaling](http://docs.aws.amazon.com/cli/latest/reference/autoscaling/index.html)
-[CLI Reference: Amazon CloudWatch](http://docs.aws.amazon.com/cli/latest/reference/cloudwatch/index.html)
+[CLI Reference: ELB v2](http://docs.aws.amazon.com/cli/latest/reference/elbv2/index.html)  
+[CLI Reference: Auto Scaling](http://docs.aws.amazon.com/cli/latest/reference/autoscaling/index.html)  
+[CLI Reference: Amazon CloudWatch](http://docs.aws.amazon.com/cli/latest/reference/cloudwatch/index.html)  
 
 ### Prerequisites
 
