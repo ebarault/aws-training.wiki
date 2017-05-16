@@ -165,20 +165,6 @@ Now list the VPC's Subnets to get their SubnetIds
 $ aws ec2 describe-subnets --filters "Name=vpc-id,Values=vpc-e8099680"
 ```
 
-<div class="full">
-  **Go further!**
-  - This command returns a lot of information, how would you use the `--query` parameter to only fetch SubnetId and CidrBlock for each subnet and show the result as a table?
-  <div class="tab">
-    <input id="tab-one" type="checkbox" name="tabs">
-    <label for="tab-one">Click to check the response</label>
-    <div class="tab-content">
-      `$ aws ec2 describe-subnets --filters "Name=vpc-id,Values=vpc-e8099680" --query 'Subnets[*].{SubnetId:SubnetId,CidrBlock:CidrBlock}' --output table`
-
-    </div>
-  </div>
-</div>
-
-
 **Go further!**
 - This command returns a lot of information, how would you use the --query` parameter to only fetch SubnetId and CidrBlock for each subnet and show the result as a table?
 
