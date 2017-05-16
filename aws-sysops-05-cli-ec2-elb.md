@@ -1,7 +1,7 @@
 # Using the AWS CLI to manage EC2 Load Balancing and Auto Scaling
-[CLI Reference: ELB v2](http://docs.aws.amazon.com/cli/latest/reference/elbv2/index.html)
-[CLI Reference: Auto Scaling](http://docs.aws.amazon.com/cli/latest/reference/autoscaling/index.html)
-[CLI Reference: Amazon CloudWatch](http://docs.aws.amazon.com/cli/latest/reference/cloudwatch/index.html)
+[CLI Reference: ELB v2](http://docs.aws.amazon.com/cli/latest/reference/elbv2/index.html)  
+[CLI Reference: Auto Scaling](http://docs.aws.amazon.com/cli/latest/reference/autoscaling/index.html)  
+[CLI Reference: Amazon CloudWatch](http://docs.aws.amazon.com/cli/latest/reference/cloudwatch/index.html)  
 
 ### Prerequisites
 
@@ -61,10 +61,10 @@ $ aws ec2 run-instances --image-id ami-060cde69 --count 1 \
 ```
 
 ### Create an Elastic Load Balancer
-[CLI Reference: `create-load-balancer`](http://docs.aws.amazon.com/cli/latest/reference/elbv2/create-load-balancer.html)
-[CLI Reference: `create-target-group`](http://docs.aws.amazon.com/cli/latest/reference/elbv2/create-target-group.html)
-[CLI Reference: `create-listener`](http://docs.aws.amazon.com/cli/latest/reference/elbv2/create-listener.html)
-[CLI Reference: `register-targets`](http://docs.aws.amazon.com/cli/latest/reference/elbv2/register-targets.html)
+[CLI Reference: `create-load-balancer`](http://docs.aws.amazon.com/cli/latest/reference/elbv2/create-load-balancer.html)  
+[CLI Reference: `create-target-group`](http://docs.aws.amazon.com/cli/latest/reference/elbv2/create-target-group.html)  
+[CLI Reference: `create-listener`](http://docs.aws.amazon.com/cli/latest/reference/elbv2/create-listener.html)  
+[CLI Reference: `register-targets`](http://docs.aws.amazon.com/cli/latest/reference/elbv2/register-targets.html)  
 
 We use the `create-load-balancer` to create an ELB:
 
@@ -110,7 +110,9 @@ $ aws elbv2 create-load-balancer --name myLoadBalancer  \
 ```
 
 _Note the Amazon Resource Name (ARN) of the load balancer:_
-_`LoadBalancerArn`: `arn:aws:elasticloadbalancing:eu-central-1:832922743754:loadbalancer/app/myLoadBalancer/6b10d007807ede6f`_
+```
+LoadBalancerArn`: `arn:aws:elasticloadbalancing:eu-central-1:832922743754:loadbalancer/app/myLoadBalancer/6b10d007807ede6f
+```
 
 _Note the DNS of the Load Balander:_
 _"DNSName": "myLoadBalancer-571877962.eu-central-1.elb.amazonaws.com"_
@@ -146,7 +148,9 @@ $ aws elbv2 create-target-group --name targetInstances --protocol HTTP --port 80
 ```
 
 _Note the ARN of the target group:_
-_`TargetGroupArn`: `arn:aws:elasticloadbalancing:eu-central-1:832922743754:targetgroup/targetInstances/611964f09d978756`_
+```
+TargetGroupArn`: `arn:aws:elasticloadbalancing:eu-central-1:832922743754:targetgroup/targetInstances/611964f09d978756
+```
 
 
 Next, we Use the `create-listener` command to create a listener for the load balancer with a default rule that forwards requests to your target group:
@@ -176,7 +180,8 @@ $ aws elbv2 create-listener \
 }
 ```
 
-At that stage we need to make sure the Load Balancer can receive traffic on port 80. If not done already, add a rule to the Security Group to allow HTTP traffic from anywhere:
+At that stage we need to make sure the Load Balancer can receive traffic on port 80.  
+If not done already, add a rule to the Security Group to allow HTTP traffic from anywhere:
 
 ```sh
 $ aws ec2 authorize-security-group-ingress --group-id sg-11f2787a \
@@ -246,7 +251,9 @@ We will use Docker on intances to set up a simple http server configured to hand
 
 First install [Docker](https://docs.docker.com/engine/installation/linux/ubuntu/#install-using-the-repository).
 
-Then, have docker fetch and launch the `crccheck/hello-world` image from Docher Hub
+You can follow [this tutorial](docker-01-install).
+
+Then, have docker fetch and launch the `crccheck/hello-world` image from Docher Hub:
 
 ```sh
 $ sudo docker run -d --name web-test -p 3001:8000 crccheck/hello-world
