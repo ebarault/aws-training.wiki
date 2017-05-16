@@ -61,10 +61,10 @@ $ aws ec2 run-instances --image-id ami-060cde69 --count 1 \
 ```
 
 ### Create an Elastic Load Balancer
-[CLI Reference: `create-load-balancer`](http://docs.aws.amazon.com/cli/latest/reference/elbv2/create-load-balancer.html)
-[CLI Reference: `create-target-group`](http://docs.aws.amazon.com/cli/latest/reference/elbv2/create-target-group.html)
-[CLI Reference: `create-listener`](http://docs.aws.amazon.com/cli/latest/reference/elbv2/create-listener.html)
-[CLI Reference: `register-targets`](http://docs.aws.amazon.com/cli/latest/reference/elbv2/register-targets.html)
+[CLI Reference: `create-load-balancer`](http://docs.aws.amazon.com/cli/latest/reference/elbv2/create-load-balancer.html)  
+[CLI Reference: `create-target-group`](http://docs.aws.amazon.com/cli/latest/reference/elbv2/create-target-group.html)  
+[CLI Reference: `create-listener`](http://docs.aws.amazon.com/cli/latest/reference/elbv2/create-listener.html)  
+[CLI Reference: `register-targets`](http://docs.aws.amazon.com/cli/latest/reference/elbv2/register-targets.html)  
 
 We use the `create-load-balancer` to create an ELB:
 
@@ -176,7 +176,8 @@ $ aws elbv2 create-listener \
 }
 ```
 
-At that stage we need to make sure the Load Balancer can receive traffic on port 80. If not done already, add a rule to the Security Group to allow HTTP traffic from anywhere:
+At that stage we need to make sure the Load Balancer can receive traffic on port 80.  
+If not done already, add a rule to the Security Group to allow HTTP traffic from anywhere:
 
 ```sh
 $ aws ec2 authorize-security-group-ingress --group-id sg-11f2787a \
@@ -246,7 +247,9 @@ We will use Docker on intances to set up a simple http server configured to hand
 
 First install [Docker](https://docs.docker.com/engine/installation/linux/ubuntu/#install-using-the-repository).
 
-Then, have docker fetch and launch the `crccheck/hello-world` image from Docher Hub
+You can follow [this tutorial](docker-01-install).
+
+Then, have docker fetch and launch the `crccheck/hello-world` image from Docher Hub:
 
 ```sh
 $ sudo docker run -d --name web-test -p 3001:8000 crccheck/hello-world
