@@ -1,7 +1,7 @@
-- Some Section
-  - [Link 1](http://bla.bla)
-  - [Link 2](http://bla.bla)
-- Some Section
-  - [Link 3](http://bla.bla)
-  - [Link 4](http://bla.bla)
-
+- AWS CLI
+  - [Install the CLI](aws-sysops-01-install-cli)
+  - [Use the CLI](aws-sysops-02-use-cli)
+- CLI tuturials
+  - [VPCs](aws-sysops-03-cli-ec2-vpc)
+  - [Instances](aws-sysops-04-cli-ec2-instances)
+  - [Load Balancing](aws-sysops-05-cli-ec2-elb)
