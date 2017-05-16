@@ -110,7 +110,9 @@ $ aws elbv2 create-load-balancer --name myLoadBalancer  \
 ```
 
 _Note the Amazon Resource Name (ARN) of the load balancer:_
-_`LoadBalancerArn`: `arn:aws:elasticloadbalancing:eu-central-1:832922743754:loadbalancer/app/myLoadBalancer/6b10d007807ede6f`_
+```
+LoadBalancerArn`: `arn:aws:elasticloadbalancing:eu-central-1:832922743754:loadbalancer/app/myLoadBalancer/6b10d007807ede6f
+```
 
 _Note the DNS of the Load Balander:_
 _"DNSName": "myLoadBalancer-571877962.eu-central-1.elb.amazonaws.com"_
@@ -146,7 +148,9 @@ $ aws elbv2 create-target-group --name targetInstances --protocol HTTP --port 80
 ```
 
 _Note the ARN of the target group:_
-_`TargetGroupArn`: `arn:aws:elasticloadbalancing:eu-central-1:832922743754:targetgroup/targetInstances/611964f09d978756`_
+```
+TargetGroupArn`: `arn:aws:elasticloadbalancing:eu-central-1:832922743754:targetgroup/targetInstances/611964f09d978756
+```
 
 
 Next, we Use the `create-listener` command to create a listener for the load balancer with a default rule that forwards requests to your target group:
