@@ -1,4 +1,4 @@
-# Using the AWS CLI to manage EC2 Load Balancing and Auto Scaling
+# Using the AWS CLI to manage EC2 Load Balancing and Auto Scaling  
 [CLI Reference: ELB v2](http://docs.aws.amazon.com/cli/latest/reference/elbv2/index.html)  
 [CLI Reference: Auto Scaling](http://docs.aws.amazon.com/cli/latest/reference/autoscaling/index.html)  
 [CLI Reference: Amazon CloudWatch](http://docs.aws.amazon.com/cli/latest/reference/cloudwatch/index.html)  
@@ -64,7 +64,7 @@ $ aws ec2 run-instances --image-id ami-060cde69 --count 1 \
 [CLI Reference: `create-load-balancer`](http://docs.aws.amazon.com/cli/latest/reference/elbv2/create-load-balancer.html)  
 [CLI Reference: `create-target-group`](http://docs.aws.amazon.com/cli/latest/reference/elbv2/create-target-group.html)  
 [CLI Reference: `create-listener`](http://docs.aws.amazon.com/cli/latest/reference/elbv2/create-listener.html)  
-[CLI Reference: `register-targets`](http://docs.aws.amazon.com/cli/latest/reference/elbv2/register-targets.html)  
+[CLI Reference: `register-targets`](http://docs.aws.amazon.com/cli/latest/reference/elbv2/register-targets.html)
 
 We use the `create-load-balancer` to create an ELB:
 
@@ -249,9 +249,7 @@ $ aws elbv2 describe-target-health \
 
 We will use Docker on intances to set up a simple http server configured to handle traffic on port 3001
 
-First install [Docker](https://docs.docker.com/engine/installation/linux/ubuntu/#install-using-the-repository).
-
-You can follow [this tutorial](docker-01-install).
+First install [Docker](https://docs.docker.com/engine/installation/linux/ubuntu/#install-using-the-repository). You can follow [this tutorial](docker-01-install).
 
 Then, have docker fetch and launch the `crccheck/hello-world` image from Docher Hub:
 
@@ -441,7 +439,7 @@ $ aws elbv2 create-listener \
 **NOTE**:
 - When creating the Load Balancer's Target Group we specified the port on which instances receive traffic with paramater `--port`.
 
-Next, attach the newly created Load Balancer to the Auto Scaling Group.
+Next, attach the Auto Scaling Group to the Load Balancer's Target Group.
 
 ```sh
 $ aws autoscaling attach-load-balancer-target-groups \
@@ -449,7 +447,7 @@ $ aws autoscaling attach-load-balancer-target-groups \
   --target-group-arns arn:aws:elasticloadbalancing:eu-central-1:832922743754:targetgroup/autoScaledInstances/475b305ae810e515
 ```
 
-Inspect the created Auto Scaling Group using the `describe-launch-configurations` command, the `TargetGroupARNs` should now be filled with our Load Balancer's Target Group ARN:
+Inspect the Auto Scaling Group using the `describe-launch-configurations` command, the `TargetGroupARNs` should now be filled with our Load Balancer's Target Group ARN:
 
 ```json
 "TargetGroupARNs": [
@@ -463,17 +461,143 @@ Inspect the created Auto Scaling Group using the `describe-launch-configurations
 --target-group-arns "arn:aws:elasticloadbalancing:eu-central-1:832922743754:targetgroup/autoScaledInstances/475b305ae810e515"
 ```
 
-#### Auto Scaling Policies
-TODO
+#### Auto Scaling Actions
 
+##### Scheduled Actions
+[CLI Reference: `put-scheduled-update-group-action`](http://docs.aws.amazon.com/cli/latest/reference/autoscaling/put-scheduled-update-group-action.html)
+
+You can specify a recurrence schedule, in UTC, using the Cron format with the `put-scheduled-update-group-action` command.  
+See also [Crontab.guru](https://crontab.guru/#0_2_*_*_*).
+
+```sh
+$ aws autoscaling put-scheduled-update-group-action \
+  --scheduled-action-name scaleInAtNight --auto-scaling-group-name myAutoScalingGroup --recurrence "0 2 * * *" --desired-capacity 1
+  # every night at 02:00
+```
+
+##### React on Metrics Alarms
+
+###### Create Scaling Policies
+[CLI Reference: `put-scaling-policy`](http://docs.aws.amazon.com/cli/latest/reference/autoscaling/put-scaling-policy.html)
+
+Use the `put-scaling-policy` command to create a scaling policy with an adjustment type `ChangeInCapacity` that increases the capacity of the group by 1 instance:
+
+We also specify `warmup` and `cooldown` values of 30 seconds:
+- `--estimated-instance-warmup` defines the time, in seconds, until a newly launched instance can contribute to the CloudWatch metrics
+- `--cooldown` defines the time, in seconds, after a scaling activity completes and before the next scaling activity can start.
+
+```sh
+$ aws autoscaling put-scaling-policy --policy-name myScaleoutPolicy \
+  --auto-scaling-group-name myAutoScalingGroup \
+  --adjustment-type ChangeInCapacity \
+  --scaling-adjustment 1
+  --estimated-instance-warmup 30
+  --cooldown 30
+  --
+```
+```json
+{
+    "PolicyARN": "arn:aws:autoscaling:us-west-2:123456789012:scalingPolicy:ac542982-cbeb-4294-891c-a5a941dfa787:autoScalingGroupName/myAutoScalingGroup:policyName/myScaleoutPolicy"
+}
+```
+
+Use once more the `put-scaling-policy` command to create a scaling policy with an adjustment type `ChangeInCapacity` that decreases the capacity of the group by 2 instances: 
+
+```sh
+$ aws autoscaling put-scaling-policy --policy-name myScaleinPolicy \
+  --auto-scaling-group-name myAutoScalingGroup \
+  --adjustment-type ChangeInCapacity \
+  --scaling-adjustment -2
+  --estimated-instance-warmup 30
+  --cooldown 30
+```
+```json
+{
+    "PolicyARN": "arn:aws:autoscaling:us-west-2:123456789012:scalingPolicy:4ee9e543-86b5-4121-b53b-aa4c23b5bbcc:autoScalingGroupName/myAutoScalingGroup:policyName/myScaleinPolicy"
+}
+```
+
+###### Create CloudWatch Alarms
+[CLI Reference: `put-metric-alarm`](https://docs.aws.amazon.com/cli/latest/reference/cloudwatch/put-metric-alarm.html)
+
+We just created **Scaling Policies*** that provided instructions to the Auto Scaling Group about how to scale out and scale in when the conditions that you specify change.
+
+In this step, we create **Actions triggerd on Alarms*** by
+- identifying the metrics to watch
+- defining the conditions for scaling
+- associating the alarms with the scaling policies
+
+Use the CloudWatch `put-metric-alarm` command to create an alarm that **increases** the size of the Auto Scaling Group when the value of the `CPUUtilization` metric breaches over `60`.
+
+```sh
+$ aws cloudwatch put-metric-alarm --alarm-name AddCapacity \
+  --metric-name CPUUtilization --namespace AWS/EC2 \
+  --comparison-operator GreaterThanOrEqualToThreshold \
+  --statistic Average --period 60 --threshold 60 \
+  --dimensions "Name=AutoScalingGroupName,Value=myAutoScalingGroup" \
+  --evaluation-periods 2 \
+  --alarm-actions "arn:aws:autoscaling:us-west-2:123456789012:scalingPolicy:ac542982-cbeb-4294-891c-a5a941dfa787:autoScalingGroupName/myAutoScalingGroup:policyName/myScaleoutPolicy"
+  # Scale-out Policy ARN
+```
+
+**Note**:
+- The `--dimensions` parameter allows defining the range of resources over which the metric is computed. For example a single instance, a whole Auto Scaling Group, all instances of a given type or image. 
+    - [CloudWatch Metrics and Dimensions Reference](http://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CW_Support_For_AWS.html)
+    - You can list available metrics per namespaces and dimensions using the  [`list-metrics`](http://docs.aws.amazon.com/cli/latest/reference/cloudwatch/list-metrics.html) command
+    for example: `aws cloudwatch list-metrics --namespace AWS/EC2`
+- `--evaluation-periods` defines the consecutive number of periods the metric has to breach the threshold to trigger the action
+
+Use again the CloudWatch `put-metric-alarm` command to create an alarm that **decreases** the size of the Auto Scaling Group when the value of the `CPUUtilization` metric breaches under `30`.
+
+```sh
+$ aws cloudwatch put-metric-alarm --alarm-name RemoveCapacity \
+  --metric-name CPUUtilization --namespace AWS/EC2 \
+  --comparison-operator LessThanOrEqualToThreshold \
+  --statistic Average --period 60 --threshold 30   
+  --dimensions "Name=AutoScalingGroupName,Value=myAutoScalingGroup" \
+  --evaluation-periods 2 --alarm-actions "arn:aws:autoscaling:us-west-2:123456789012:scalingPolicy:4ee9e543-86b5-4121-b53b-aa4c23b5bbcc:autoScalingGroupName/myAutoScalingGroup:policyName/myScaleinPolicy"
+  # Scale-in Policy ARN
+```
+
+#### Monitoring Scaling Activities
+[CLI Reference: `describe-scaling-activities`](http://docs.aws.amazon.com/cli/latest/reference/autoscaling/describe-scaling-activities.html)
+
+```sh
+$ aws autoscaling describe-scaling-activities --auto-scaling-group-name myAutoScalingGroup
+# Returns activites for a given Auto Scaling Group
+
+$ aws autoscaling describe-scaling-activities --max-items 5
+# Returns a specific number of activities
+
+$ aws autoscaling describe-scaling-activities --activity-ids 980bbf70-465c-43c0-ad4c-a2a1d92ebc98
+# Returns specific(s) activities
+```
+```json
+{
+    "Activities": [
+      {
+          "Description": "Launching a new EC2 instance: i-08e012c42760fd01b", 
+          "AutoScalingGroupName": "myAutoScalingGroup", 
+          "ActivityId": "980bbf70-465c-43c0-ad4c-a2a1d92ebc98", 
+          "Details": "{\"Subnet ID\":\"subnet-7ea0fb16\",\"Availability Zone\":\"eu-central-1b\"}", 
+          "StartTime": "2017-05-14T09:16:59.007Z", 
+          "Progress": 100, 
+          "EndTime": "2017-05-14T09:17:31Z", 
+          "Cause": "At 2017-05-14T09:16:55Z a user request created an AutoScalingGroup changing the desired capacity from 0 to 2.  At 2017-05-14T09:16:57Z an instance was started in response to a difference between desired and actual capacity, increasing the capacity from 0 to 2.", 
+          "StatusCode": "Successful"
+      }, 
+    ]
+}
+```
+  
 #### Deleting an Auto Scaling Group
 [CLI Reference: `delete-auto-scaling-group`] (http://docs.aws.amazon.com/cli/latest/reference/autoscaling/delete-auto-scaling-group.html)
 
 If the group has instances or scaling activities in progress, you must specify the option to force the deletion in order for it to succeed (`--force-delete`).
 
-To remove instances from the Auto Scaling group before deleting it, call detach-instances with the list of instances and the option to decrement the desired capacity so that Auto Scaling does not launch replacement instances.
+To remove instances from the Auto Scaling group before deleting it, call `detach-instances` with the list of instances and the option to decrement the desired capacity so that Auto Scaling does not launch replacement instances.
 
-To terminate all instances before deleting the Auto Scaling group, call update-auto-scaling-group and set the minimum size and desired capacity of the Auto Scaling group to zero.
+To terminate all instances before deleting the Auto Scaling group, call `update-auto-scaling-group` and set the minimum size and desired capacity of the Auto Scaling group to zero.
 
 ```sh
 $ aws autoscaling update-auto-scaling-group --auto-scaling-group-name myAutoScalingGroup --min-size 0
