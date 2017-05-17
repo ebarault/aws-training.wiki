@@ -276,7 +276,7 @@ EXPOSE 8000
 # http://www.busybox.net/downloads/BusyBox.html#nc
 CMD while true ; do nc -l -p 8000 < /index.html ; done
 ```
-
+  
 
 #### Modify the Target Group health check
 [CLI Reference: modify-target-group](http://docs.aws.amazon.com/cli/latest/reference/elbv2/modify-target-group.html)

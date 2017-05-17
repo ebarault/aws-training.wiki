@@ -63,7 +63,7 @@ $ aws ec2 run-instances --cli-input-json file://ec2runinst.json
 # A client error (DryRunOperation) occurred when calling the RunInstances operation: Request would have succeeded, but DryRun flag is set.
 ```
 
-The dry run error indicates that the JSON is formed correctly and the parameter values are valid.
+The **dry run error*** indicates that the JSON is formed correctly and the parameter values are valid.
 
 Run the run-instances command again to launch an instance
 (see: `./ec2runinst_result.json`)
@@ -97,7 +97,12 @@ The AWS CLI provides built-in output filtering capabilities with the `--query` o
 
 #### JSON output
 ```sh
-$ aws ec2 describe-instances --query 'Reservations[*].Instances[?InstanceId==`i-02579163d7c438f10`].{id:InstanceId, zone: Placement.AvailabilityZone, status: State.Name}'
+$ aws ec2 describe-instances --query \
+  'Reservations[*].Instances[?InstanceId==`i-02579163d7c438f10`].{
+    id:InstanceId,
+    zone: Placement.AvailabilityZone,
+    status: State.Name
+  }'
 ```
 ```json
 [
@@ -120,7 +125,13 @@ $ aws ec2 describe-instances --query 'Reservations[*].Instances[?InstanceId==`i-
 
 #### Text output
 ```sh
-$ aws ec2 describe-instances --query 'Reservations[*].Instances[?InstanceId==`i-02579163d7c438f10`].{id:InstanceId, zone: Placement.AvailabilityZone, status: State.Name}' --output text
+$ aws ec2 describe-instances --query \
+  'Reservations[*].Instances[?InstanceId==`i-02579163d7c438f10`].{
+    id:InstanceId,
+    zone: Placement.AvailabilityZone,
+    status: State.Name
+  }' \
+  --output text
 ```
 result
 ```yaml
@@ -129,7 +140,13 @@ i-02579163d7c438f10	running	eu-central-1b
 
 #### Table output
 ```sh
-$ aws ec2 describe-instances --query 'Reservations[*].Instances[?InstanceId==`i-02579163d7c438f10`].{id:InstanceId, zone: Placement.AvailabilityZone, status: State.Name}' --output table
+$ aws ec2 describe-instances --query \
+  'Reservations[*].Instances[?InstanceId==`i-02579163d7c438f10`].{
+    id:InstanceId,
+    zone: Placement.AvailabilityZone,
+    status: State.Name
+  }' \
+  --output table
 ```
 result
 ```text
@@ -154,7 +171,11 @@ $ aws ec2 describe-instances --filters `Name=instance-type,Values=t2.micro`
 
 $ aws ec2 describe-instances \
   --filters `Name=instance-type,Values=t2.micro` \
-  --query 'Reservations[*].Instances[*].[State.Name, InstanceId, InstanceType]'
+  --query 'Reservations[*].Instances[*].[
+    State.Name,
+    InstanceId,
+    InstanceType
+  ]'
 ```
 
 #### Shell scripting
@@ -228,7 +249,8 @@ $ aws ec2 stop-instances --instance-ids '["i-1486157a","i-1286157c","i-ec3a7e87"
 Shorthands for list of key/value pairs and list of non-nested parameters can be mixed.
 
 ```bash
-$ aws ec2 create-tags --resources i-1286157c --tags Key=My1stTag,Value=Value1 Key=My2ndTag,Value=Value2 Key=My3rdTag,Value=Value3
+$ aws ec2 create-tags --resources i-1286157c --tags \
+  Key=My1stTag,Value=Value1 Key=My2ndTag,Value=Value2 Key=My3rdTag,Value=Value3
 
 # is equivalent to
 $ aws ec2 create-tags --resources i-1286157c --tags '[

@@ -56,7 +56,9 @@ First, inspect the newly created instance to get the EBS Volume id
 
 ```sh
 $ aws ec2 describe-instances --instance-id i-0a3002a032002d2e7 \
-  --query 'Reservations[*].Instances[*].BlockDeviceMappings[*].{EbsId:Ebs.VolumeId}' \
+  --query 'Reservations[*].Instances[*].BlockDeviceMappings[*].{
+    EbsId: Ebs.VolumeId
+  }' \
 	--output table
 ```
 ```text
@@ -127,7 +129,12 @@ We specify this specification to the `run-instances` as follows:
 $ aws ec2 run-instances \
   # ...
   --block-device-mappings \
-  '[{"DeviceName":"/dev/sdf","Ebs":{"VolumeSize":20,"DeleteOnTermination":false}}]'
+  '[{
+    "DeviceName":"/dev/sdf", "Ebs": {
+      "VolumeSize":20,
+      "DeleteOnTermination":false
+    }
+  }]'
 ```
 
 Now let's verify that we have 2 EBS volumes attached to our new instance:
@@ -174,7 +181,12 @@ This one adds an EBS volume, mapped to /dev/sdf, based on a snapshot.
 ]
 ```
 ```sh
---block-device-mappings \ '[{"DeviceName":"/dev/sdf","Ebs":{"SnapshotId":"snap-xxxxxxxx"}}]'
+--block-device-mappings \
+  '[{
+    "DeviceName": "/dev/sdf", "Ebs": {
+      "SnapshotId":"snap-xxxxxxxx"
+    }
+  }]'
 ```
 
 **NOTE**:
@@ -196,7 +208,11 @@ The following one adds two instance store volumes.
 ]
 ```
 ```sh
---block-device-mappings \ '[{"DeviceName":"/dev/sdf","VirtualName":"ephemeral0"},{"DeviceName":"/dev/sdg","VirtualName":"ephemeral1"}]'
+--block-device-mappings \
+  '[
+    {"DeviceName": "/dev/sdf", "VirtualName": "ephemeral0"},
+    {"DeviceName":"/dev/sdg","VirtualName":"ephemeral1"}
+  ]'
 ```
 
 NOTE:
@@ -217,7 +233,7 @@ NOTE:
 $ aws ec2 create-volume --volume-type gp2 --size 20 \
   --availability-zone eu-central-1a \
 	--tag-specifications \
-	  'ResourceType=volume,Tags=[{Key=Name,Value=MyNewVolume}]'
+	  'ResourceType=volume,Tags=[{Key=Name, Value=MyNewVolume}]'
 ```
 ```json
 {
@@ -310,9 +326,10 @@ _Note the `AllocationId`: `eipalloc-e07e2389`_
 Next, we associate the newly created EIP with an existing EC2 instance:
 
 ```sh
-$ aws ec2 associate-address --instance-id i-0163c952eddc7bcb5 --allocation-id eipalloc-e07e2389
+$ aws ec2 associate-address \
+  --instance-id i-0163c952eddc7bcb5 \
+  --allocation-id eipalloc-e07e2389
 ```
-aws ec2 associate-address --instance-id i-04d436c7647748819 --allocation-id eipalloc-e07e2389
 ```json
 {
     "AssociationId": "eipassoc-c6d393ad"
@@ -323,7 +340,10 @@ Now verify the EIP has been correctly allocated:
 
 ```sh
 $ aws ec2 describe-instances --instance-id i-0a3002a032002d2e7 \
-  --query 'Reservations[*].Instances[*].NetworkInterfaces[*].PrivateIpAddresses[*].{privateIP:PrivateIpAddress,EIP:Association.PublicIp}'
+  --query 'Reservations[*].Instances[*].NetworkInterfaces[*].PrivateIpAddresses[*].{
+    privateIP: PrivateIpAddress,
+    EIP: Association.PublicIp
+  }'
 ```
 ```json
 [
@@ -375,13 +395,16 @@ _Note the `NetworkInterfaceId`: `eni-1c600173`_
 - Of course the provided IP address must match the subnet's range. Here the subnet is 10.0.0.0/24
 - The `create-network-interface` command does not support the `--tag-specifications` parameter, you can add TAGs using the `create-tags` command, for example a Name to display in the AWS console.
 ```sh
-$ aws ec2 create-tags --resource eni-1c600173 --tags Key=Name,Value=MyNetworkInterface
+$ aws ec2 create-tags --resource eni-1c600173 \
+  --tags Key=Name,Value=MyNetworkInterface
 ```
 
 Next, let's add a new private IP address to this network interface.
 
 ```sh
-$ aws ec2 assign-private-ip-addresses --network-interface-id eni-1c600173 --private-ip-addresses 10.0.0.111
+$ aws ec2 assign-private-ip-addresses \
+  --network-interface-id eni-1c600173 \
+  --private-ip-addresses 10.0.0.111
 # The command does not return anything
 ```
 
@@ -408,8 +431,10 @@ $ aws ec2 describe-network-interfaces --network-interface-id eni-1c600173 \
 Next, attach the newly created ENI to an existing instance with the `attach-network-interface` command:
 
 ```sh
-$ aws ec2 attach-network-interface --network-interface-id eni-1c600173 \
-  --instance-id i-0a3002a032002d2e7 --device-index 1
+$ aws ec2 attach-network-interface \
+  --network-interface-id eni-1c600173 \
+  --instance-id i-0a3002a032002d2e7 \
+  --device-index 1
 ```
 ```json
 {
@@ -423,8 +448,10 @@ $ aws ec2 attach-network-interface --network-interface-id eni-1c600173 \
 Now as a follow-up on EIPs we can take a moment to move the EIP we allocated earlier on this secondary private address:
 
 ```sh
-$ aws ec2 associate-address --allocation-id eipalloc-e07e2389 \
-  --network-interface-id eni-1c600173 --private-ip-address 10.0.0.111
+$ aws ec2 associate-address \
+  --allocation-id eipalloc-e07e2389 \
+  --network-interface-id eni-1c600173 \
+  --private-ip-address 10.0.0.111
 ```
 ```json
 {
@@ -449,6 +476,7 @@ aws ec2 describe-instances --instance-id i-0a3002a032002d2e7 \
    }' \
 	 --output table
 ```
+```text
 ---------------------------------
 |       DescribeInstances       |
 +-------------------------------+
@@ -475,5 +503,6 @@ aws ec2 describe-instances --instance-id i-0a3002a032002d2e7 \
 ||  None        |  10.0.0.10   ||
 ||  35.158.2.14 |  10.0.0.111  ||
 |+--------------+--------------+|
+```
 
 👍 Excellent ! 👏
