@@ -5,3 +5,4 @@
   - [VPCs](aws-sysops-03-cli-ec2-vpc)
   - [Instances](aws-sysops-04-cli-ec2-instances)
   - [Load Balancing](aws-sysops-05-cli-ec2-elb)
+  - [Cloudformation](aws-sysops-06-cli-cloudformation)

@@ -287,7 +287,7 @@ $ ssh -i "sysops.pem" ubuntu@52.59.17.117
 # NOTE: login as user ec2-user if you launched an Amazon Linux AMI instance
 ```
 
-🎉🎉🎉 tada!
+🎉🎉🎉  tada!
 
 ### Step 3: Make the other Subnet private and implement a NAT gateway
 
@@ -437,7 +437,7 @@ $ ping google.com
 # ...
 ```
 
-👍 Congratulations ! 🎉🎉🎉  
+👍  Congratulations !  🎉🎉🎉  
 
 ### Clean Up (Optional)
 

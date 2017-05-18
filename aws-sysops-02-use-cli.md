@@ -40,17 +40,17 @@ Create the following template for the `ec2 run-instances` command
 `ec2runinst.json`
 ```json
 {
-    "DryRun": true,
+    "DryRun": false,
     "ImageId": "ami-060cde69",
     "KeyName": "sysops",
     "InstanceType": "t2.micro",
-    "SecurityGroupIds": [
-        "sg-10a60e7b"
-    ],
     "Monitoring": {
         "Enabled": true
     },
-    "SubnetId": "subnet-a993dac1"
+    "SubnetId": "subnet-8a2a49f0",
+    "SecurityGroupIds": [
+        "sg-44b92f2f"
+    ]
 }
 ```
 
